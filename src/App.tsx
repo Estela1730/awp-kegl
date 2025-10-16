@@ -1,61 +1,125 @@
-import { useState, useEffect } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React, { useEffect, useState } from 'react';
+import './index.css';
+import OfflineForm from './components/OfflineForm';
+import OfflineList from './components/OfflineList';
+import OfflineIndicator from './components/OfflineIndicator';
+import { subscribeUserToPush } from './pushSubscription';
+import { sendTestNotification } from './sendPushNotification'; 
 
-function App() {
-  const [count, setCount] = useState(0)
-  const [loading, setLoading] = useState(true) // Estado para el Splash Screen
+const App: React.FC = () => {
+  const [loading, setLoading] = useState(true);
 
+  // Simular carga del Splash Screen
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1000) // 1 segundo de splash
-    return () => clearTimeout(timer)
-  }, [])
+    const timer = setTimeout(() => setLoading(false), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Solicitar permiso y suscribirse a Push al cargar la app
+  useEffect(() => {
+    if ('Notification' in window && 'serviceWorker' in navigator) {
+      Notification.requestPermission().then((permission) => {
+        console.log(' Permiso de notificaciones:', permission);
+        if (permission === 'granted') {
+          subscribeUserToPush();
+        }
+      });
+    } else {
+      console.warn('Este navegador no soporta notificaciones push.');
+    }
+  }, []);
 
   if (loading) {
-    // Splash Screen
     return (
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-        backgroundColor: '#fff',
-        fontFamily: 'system-ui'
-      }}>
-        <img src="/icons/icon-192.png" alt="logo" style={{ width: 96, height: 96, marginBottom: 16 }} />
-        <h1 style={{ color: '#1e88e5' }}>awp-kegl</h1>
-        <p>Cargando...</p>
+      <div className="splash-screen">
+        <img src="/icons/logo-base.png" alt="Logo AWP KEGL" className="splash-logo" />
+        <h1 className="splash-text">Cargando AWP KEGL...</h1>
       </div>
-    )
+    );
   }
 
-  // Home Screen (tu app existente)
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <div className="app-shell">
+      <OfflineIndicator />
 
-export default App
+      {/* Header */}
+      <header className="app-header">
+        <img src="/icons/logo-base.png" alt="Logo pequeño" className="header-logo" />
+        <h1 className="header-title">AWP KEGL</h1>
+      </header>
+
+      {/* Main */}
+      <main className="app-main">
+        <p>Bienvenido a tu Progressive Web App desarrollada.</p>
+        <p>Esta App utiliza un Splash Screen.</p>
+
+        <div className="icon-bar">
+          <img src="/icons/icon-26.png" alt="Inicio" title="Inicio" />
+          <img src="/icons/icon-128.png" alt="Buscar" title="Buscar" />
+          <img src="/icons/icon-612.png" alt="Notificaciones" title="Notificaciones" />
+          <img src="/icons/icon-73.png" alt="Configuración" title="Configuración" />
+          <img src="/icons/icon-193.png" alt="Perfil" title="Perfil" />
+        </div>
+
+        {/* Formulario offline */}
+        <section className="offline-section">
+          <h2>Formulario Offline</h2>
+          <OfflineForm />
+        </section>
+
+        {/* Lista de registros */}
+        <section className="offline-section">
+          <h2>Registros Guardados</h2>
+          <OfflineList />
+        </section>
+
+        {/* Botones para Push */}
+        <section
+          className="offline-section"
+          style={{ marginTop: '20px', textAlign: 'center' }}
+        >
+          <h2>Probar Notificaciones Push</h2>
+          <button
+            onClick={subscribeUserToPush}
+            style={{
+              padding: '10px 20px',
+              fontSize: '16px',
+              cursor: 'pointer',
+              backgroundColor: '#007bff',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '6px',
+              marginTop: '10px',
+              marginRight: '10px'
+            }}
+          >
+            Suscribirse manualmente
+          </button>
+
+          <button
+            onClick={sendTestNotification} 
+            style={{
+              padding: '10px 20px',
+              fontSize: '16px',
+              cursor: 'pointer',
+              backgroundColor: '#28a745',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '6px',
+              marginTop: '10px'
+            }}
+          >
+            Enviar Notificación de Prueba
+          </button>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="app-footer">
+        <small>&copy; 2025 AWP KEGL</small>
+      </footer>
+    </div>
+  );
+};
+
+export default App;

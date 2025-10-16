@@ -1,0 +1,17 @@
+{
+  "name": "AWP KEGL - Mi PWA",
+  "short_name": "KEGL",
+  "description": "Aplicación web progresiva de ejemplo con React y Vite",
+  "icons": [
+    { "src": "/icons/icon-26.png", "sizes": "26x26", "type": "image/png" },
+    { "src": "/icons/icon-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "/icons/icon-612.png", "sizes": "612x612", "type": "image/png" },
+    { "src": "/icons/icon-73.png", "sizes": "73x73", "type": "image/png" },
+    { "src": "/icons/icon-193.png", "sizes": "193x193", "type": "image/png" }
+  ],
+  "theme_color": "#1976d2",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "start_url": "/",
+  "orientation": "portrait"
+}
